@@ -13,31 +13,42 @@ The paper's central claim, that entropy pruning + long continuation budget produ
 ### What happened
 
 1. **Session 1** ran at `max_model_len=8192`, which truncated 8% of MATH-500 and **50% of AIME24** traces. The resulting baselines were degraded:
-   - MATH-500: 66.0% (published benchmark: ~86%)
-   - AIME24: 46.7% (published: ~72%)
+   - MATH-500: 66.0% (published: 94.3% with official eval settings)
+   - AIME24: 46.7% (published: 72.6%)
 
 2. At this degraded baseline, the re-reasoning ablation showed a "sign flip":
-   - C7-extract (256 tok): -22.8pp → C7-long (2048 tok): **+3.4pp** (p=0.003)
+   - C7-extract (256 tok): -22.8pp → C7-long (2048 tok): **+3.4pp**
    - This appeared to be a real finding about continuation budget.
 
-3. **Session 2** ran at `max_model_len=16384`, fixing most truncation:
-   - MATH-500: 66.8% (+0.8pp from reduced truncation)
+3. **Session 2** ran at `max_model_len=16384`, fixing AIME truncation:
+   - MATH-500: 66.8% (+0.8pp, truncation was not the main issue here)
    - AIME24: **66.7%** (+20.0pp; half the traces were previously truncated)
 
 4. At the corrected baseline, the sign flip **disappeared**:
    - C7-long (2048 tok): **-1.2pp** MATH-500, **+0.0pp** AIME24
    - No variant produced positive gain on MATH-500.
 
+### Why our baselines were so low
+
+Two separate problems were compounding:
+
+**Truncation** (`max_model_len`): Primarily affected AIME24. Fixing this recovered +20pp on AIME24 but only +0.8pp on MATH-500, meaning truncation was not the main issue for MATH-500.
+
+**Sampling mismatch**: DeepSeek's published 94.3% on MATH-500 uses `temperature=0.6, top_p=0.95` with 64 samples per query (pass@1 estimation). We used `temperature=0.0` (greedy, single sample). This alone likely accounts for most of the 27pp gap on MATH-500. The 5.9pp residual gap on AIME24 (66.7% vs 72.6%) may also be sampling-related.
+
+Additionally, we used a system prompt (`"Please reason step by step..."`), while the official DeepSeek recommendation is no system prompt for R1 models.
+
 ### Why the artifact occurred
 
-The truncated baseline artificially lowered C0 accuracy. Pruning + re-reasoning appeared to help because:
-- Truncated traces often cut off the final answer derivation
-- Re-reasoning from a pruned (but structurally complete) scaffold could sometimes recover what truncation destroyed
-- This was not "improving reasoning," it was partially recovering accuracy lost to context truncation
+The truncated AIME24 baseline (46.7%) was the primary driver of the fake result. Pruning removes steps from the *middle* of a trace, preserving structural completeness. Re-reasoning from this scaffold could recover answers that truncation (which cuts off *ends*) had destroyed. This appeared as a gain from pruning but was actually recovery of truncation damage.
 
-### Lesson learned
+The AIME24 +0.0pp result at 16384 is the clearest falsification: zero repairs, zero damage, the method changed nothing.
 
-**Always verify baselines match published benchmarks before interpreting intervention effects.** A 20pp gap between observed and published accuracy (MATH-500 66% vs ~86%) should have been a red flag before any intervention experiments were run.
+### Lessons learned
+
+1. **Verify baselines against published numbers before running interventions.** Our MATH-500 was 28pp below published and AIME24 was 26pp below. Both should have been investigated first.
+2. **Understand what "published accuracy" means.** The 94.3% uses a specific sampling regime (temperature=0.6, 64 samples). Greedy decoding gives very different numbers. Published baselines are not always greedy.
+3. **Separate your confounds.** We had truncation AND sampling mismatch at the same time. The 16384 rerun only fixed truncation. The AIME24 result was enough to kill the paper, but we should have diagnosed the MATH-500 gap too.
 
 ## Session 1 Results (max_model_len=8192, INVALIDATED)
 

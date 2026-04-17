@@ -81,19 +81,32 @@ The ablation script (`rereasoning_ablation.py`) hardcodes `max_model_len=8192` f
 - Day 2 (signals): ~80 min for math500+aime24
 - Ablation: ~20 min for 5 variants × 2 benchmarks
 
+### Baseline gap analysis
+
+| | Our measurement | DeepSeek published | Gap |
+|---|---|---|---|
+| MATH-500 @ 8192 | 66.0% | 94.3% | -28.3pp |
+| MATH-500 @ 16384 | 66.8% | 94.3% | -27.5pp |
+| AIME24 @ 8192 | 46.7% | 72.6% | -25.9pp |
+| AIME24 @ 16384 | 66.7% | 72.6% | -5.9pp |
+
+Fixing `max_model_len` recovered +20pp on AIME24 but only +0.8pp on MATH-500. The MATH-500 gap (27.5pp) is NOT explained by truncation. The likely cause is **sampling mismatch**: DeepSeek's published 94.3% uses `temperature=0.6, top_p=0.95` with 64 samples per query (pass@1 estimation). We used `temperature=0.0` (greedy, single sample). We also used a system prompt, while the official recommendation is no system prompt for R1 models.
+
+Despite the MATH-500 baseline being unreliable for multiple reasons, the **AIME24 result (+0.0pp at 16384 with 0 repairs, 0 damage) is a clean falsification** of the sign flip claim. The method changed nothing when truncation was fixed.
+
 ### Conclusion: NO-GO
 
-The sign flip that was the paper's core claim (+3.4pp at 2048 tok on MATH-500) **does not reproduce** at a proper baseline. The previous positive result was an artifact of the truncated 8192 baseline (66.0% vs 66.8%). With a non-degraded baseline, entropy pruning + re-reasoning produces either regression or zero gain across all max_tokens settings.
+The sign flip that was the paper's core claim (+3.4pp at 2048 tok on MATH-500) does not hold. The AIME24 +0.0pp result at 16384 is definitive. The MATH-500 result is also negative (-1.2pp) but the 27pp baseline gap means our MATH-500 numbers are suspect for additional reasons beyond truncation.
 
 ### Lessons Learned
 
-1. **Baseline validation is not optional.** The 66.0% MATH-500 baseline was 20pp below published (~86%). This should have been investigated before running any intervention experiments. The truncation was documented as a "known limitation" but experiments proceeded anyway.
+1. **Verify baselines against published numbers AND understand the eval protocol.** Published 94.3% uses temperature=0.6 with 64 samples. Greedy decoding gives very different numbers. We had both truncation and sampling mismatch compounding.
 
 2. **Positive results on degraded baselines cannot be trusted.** Any intervention that partially reverses the degradation mechanism will appear as a gain. The "sign flip" was not a property of the pruning method; it was a property of the broken baseline.
 
 3. **Small benchmarks amplify artifacts.** AIME24 (n=30) showed the most dramatic apparent gains (+13.3pp) and the most dramatic collapse (+13.3pp → -3.3pp). With n=30, a single problem flip changes accuracy by 3.3pp.
 
-4. **max_model_len must match the model's natural generation length.** DeepSeek-R1-Distill-Qwen-32B generates traces up to ~16K tokens for hard problems. Running at 8192 is not "slightly truncated"; it fundamentally changes the distribution of traces the model can produce.
+4. **`max_model_len` should be at least 32768 for reasoning models.** 16384 was our hardware compromise. Official DeepSeek `vllm serve` uses 32768. Even at 16384, AIME24 was still 5.9pp below published. If you can't fit 32768, use `enforce_eager=True` to free CUDA graph memory.
 
 **Instance destroyed.** No further GPU work planned.
 

@@ -6,13 +6,15 @@ Research project: "Entropy Pruning as Re-Reasoning Scaffold." **Kill condition h
 
 ## What Happened
 
-1. Session 1 (max_model_len=8192): baseline 66.0% MATH, 46.7% AIME (degraded by truncation)
-   - C7-long appeared to give +3.4pp MATH (p=0.003), +10.0pp AIME
-2. Session 2 (max_model_len=16384): baseline 66.8% MATH, 66.7% AIME (truncation resolved)
+1. Session 1 (max_model_len=8192): baseline 66.0% MATH, 46.7% AIME (degraded)
+   - C7-long appeared to give +3.4pp MATH, +10.0pp AIME
+2. Session 2 (max_model_len=16384): baseline 66.8% MATH, 66.7% AIME
    - C7-long gives **-1.2pp** MATH, **+0.0pp** AIME → no gain
-   - AIME24 baseline jumped 20pp because the 8192 truncation was devastating
+   - AIME24 +0.0pp with 0 repairs, 0 damage is a clean falsification
 
-The "re-reasoning scaffold" mechanism was actually recovering accuracy lost to truncation, not improving reasoning.
+Two confounds were compounding:
+- **Truncation**: primarily affected AIME24 (50% of traces cut off at 8192). Fixing this recovered +20pp on AIME24 but only +0.8pp on MATH-500.
+- **Sampling mismatch**: DeepSeek published 94.3% on MATH-500 uses temperature=0.6, 64 samples. We used temperature=0.0 greedy. This likely explains most of the 27pp MATH-500 gap that persists even at 16384.
 
 ## Build & Run
 
@@ -36,7 +38,7 @@ Pipeline: `segment → signals (EAT via logprobs) → compress (global entropy r
 
 ## Lessons Learned
 
-1. **Always verify baselines match published benchmarks.** A 20pp gap (66% vs ~86% MATH-500) should have blocked all intervention experiments until resolved.
-2. **max_model_len truncation silently degrades results.** vLLM truncates without warning; the degradation appeared as lower baseline accuracy, not as an error.
-3. **Positive results on degraded baselines are suspect.** If your baseline is 20pp below published, any intervention that partially recovers the degradation will appear as a gain.
+1. **Verify baselines AND understand the eval protocol.** Published 94.3% uses temperature=0.6 with 64 samples. Greedy gives very different numbers. We had truncation and sampling mismatch compounding.
+2. **max_model_len should be at least 32768 for reasoning models.** 16384 was our hardware compromise. Official DeepSeek uses 32768. Use `enforce_eager=True` if VRAM is tight.
+3. **Positive results on degraded baselines are suspect.** If your baseline is far below published, any intervention that partially recovers the degradation will appear as a gain.
 4. **AIME24 (n=30) is too small for reliable conclusions.** The +10pp "gain" at 8192 was entirely an artifact; at 16384 it's +0.0pp.
