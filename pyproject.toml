@@ -1,0 +1,28 @@
+[project]
+name = "rethink"
+version = "0.1.0"
+description = "Anchor-preserving trace denoising for reasoning models"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "vllm>=0.8",
+    "transformers>=4.50",
+    "torch>=2.6",
+    "datasets>=3.0",
+    "anthropic>=0.52",
+    "tqdm",
+    "pandas>=2.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ipython",
+]

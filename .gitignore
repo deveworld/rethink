@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments
+.venv
+
+# Results and data (large, regenerable)
+results/
+data/
+refs/
+
+# Raw logs (large)
+ablation.log
+ablation_16384.log
+
+# vast.ai CLI binary
+vast
+
+# Claude Code
+.claude/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
