@@ -108,7 +108,7 @@ def load_gpqa_diamond(data_dir: Path | None = None) -> list[dict]:
     if ds is None:
         raise RuntimeError(
             "Failed to load GPQA Diamond. The primary source (Idavidrein/gpqa) "
-            "is a gated dataset — you must accept the licence and run "
+            "is a gated dataset. You must accept the licence and run "
             "`huggingface-cli login` first, or provide a HF_TOKEN environment "
             "variable.  See https://huggingface.co/datasets/Idavidrein/gpqa"
         )

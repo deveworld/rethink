@@ -374,7 +374,7 @@ def answer_inclusive_rate(traces_dir: Path | str, benchmark: str) -> float:
 
         # Check if baseline answer is wrong
         if normalize_answer(answer) == normalize_answer(gold):
-            continue  # correct — skip
+            continue  # correct, skip
 
         wrong_count += 1
 

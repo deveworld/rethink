@@ -1,6 +1,6 @@
 # Pruned Traces as Re-Reasoning Scaffolds: Why Continuation Budget Matters More Than Pruning Quality
 
-## ⚠ NO-GO — 2026-04-17
+## ⚠ NO-GO - 2026-04-17
 
 **This research plan is invalidated.** The core finding (sign flip at max_tokens=1024-2048) was an artifact of running at max_model_len=8192, which truncated 8% of MATH-500 and 50% of AIME24 traces. At max_model_len=16384:
 
@@ -13,7 +13,7 @@ The plan below is retained as historical record. See EXPERIMENT_LOG.md for full 
 
 ---
 
-## Research Plan — v0.5 (2026-04-16) — HISTORICAL
+## Research Plan - v0.5 (2026-04-16) - HISTORICAL
 
 ### Revision notes (v0.4 → v0.5): THE PIVOT
 
@@ -30,7 +30,7 @@ MATH-500: 256tok=-22.8pp -> 512=-2.6pp -> 1024=+2.6pp -> 2048=+3.4pp -> 4096=+1.
 AIME24:   256tok=-16.7pp -> 512=-3.3pp -> 1024=+13.3pp -> 2048=+10.0pp -> 4096=+6.7pp
 ```
 
-**The critical insight**: Both Step Entropy and we close `</think>` before continuation. The difference is purely continuation budget: Step Entropy effectively limits output to answer-length tokens, forcing answer extraction from the pruned trace. We allow 1024-2048 tokens, and the model uses this budget to re-reason from the scaffold before answering. Same pruning, same `</think>` closure, opposite sign — driven entirely by max_tokens.
+**The critical insight**: Both Step Entropy and we close `</think>` before continuation. The difference is purely continuation budget: Step Entropy effectively limits output to answer-length tokens, forcing answer extraction from the pruned trace. We allow 1024-2048 tokens, and the model uses this budget to re-reason from the scaffold before answering. Same pruning, same `</think>` closure, opposite sign, driven entirely by max_tokens.
 
 **What changed in v0.5**:
 1. Primary claim pivoted from "anchor preservation" to "re-reasoning scaffolds."
@@ -49,7 +49,7 @@ Entropy-based trace pruning combined with sufficient continuation budget produce
 
 **The sign-flip finding**: at 256 continuation tokens (answer extraction regime), entropy pruning causes -22.8pp on MATH-500 and -16.7pp on AIME24. At 1024-2048 tokens (re-reasoning regime), the same pruning produces +2.6 to +3.4pp on MATH-500 and +10.0 to +13.3pp on AIME24. The critical mechanism is continuation budget, not pruning quality.
 
-**Central claim**: what matters is not how well you prune the trace, but how much continuation budget you give the model after pruning. With short continuation (answer extraction): the model is trapped by the corrupted trace and regresses. With sufficient continuation (re-reasoning): the model re-derives from the pruned scaffold and outperforms the full unpruned trace. Both use the same `</think>` closure — the active ingredient is max_tokens.
+**Central claim**: what matters is not how well you prune the trace, but how much continuation budget you give the model after pruning. With short continuation (answer extraction): the model is trapped by the corrupted trace and regresses. With sufficient continuation (re-reasoning): the model re-derives from the pruned scaffold and outperforms the full unpruned trace. Both use the same `</think>` closure; the active ingredient is max_tokens.
 
 **Cost**: approximately 1.5-2.0x a single generation (pruning pass + re-reasoning pass). This places the method in the under-explored 1.5-2.0x regime between single-pass efficiency work (<=1.0x) and multi-sample methods (2.0x+).
 
@@ -103,12 +103,12 @@ Sections 2.1-2.8 from v0.4 remain valid but are now reframed: the noise problem 
 - **Empirical recovery** (BAEE early exit): +1.2pp (8B-Think) / +1.8pp (32B-Think) in calibrated setting; +5.8pp/+4.4pp in aggressive offline (theta=0.625).
 - **Flip decomposition** (When More Thinking Hurts, R1-32B AIME): at 16K tokens, 88.3% of flips are harmful. 67.5% genuine overthinking, 20% exploration-then-error, 12.5% degradation.
 
-**Reframed implication**: the noise is real, but removing it is not sufficient — the model needs budget to re-derive after the noise is removed. Extraction from the denoised trace fails because the self-reinforcement attractor (BAEE: 30% random token replacement only shifts 2.8-9.3pp) makes the model cling to whatever reasoning is present, even if corrupted by pruning artifacts.
+**Reframed implication**: the noise is real, but removing it is not sufficient. The model needs budget to re-derive after the noise is removed. Extraction from the denoised trace fails because the self-reinforcement attractor (BAEE: 30% random token replacement only shifts 2.8-9.3pp) makes the model cling to whatever reasoning is present, even if corrupted by pruning artifacts.
 
 ### 2.2 Late tokens default to harm; self-reinforcement resists correction
 
 - Spontaneous "aha" shifts are rare (6.31%, Illusion of Insight) and usually unhelpful.
-- Self-reinforcement attractor is real: revision rate <10% on QwQ/R1/LIMO; 30% random token replacement shifts only 2.8-9.3pp (BAEE). This explains why extraction fails — the model cannot escape the pruned trace's commitments without re-reasoning budget.
+- Self-reinforcement attractor is real: revision rate <10% on QwQ/R1/LIMO; 30% random token replacement shifts only 2.8-9.3pp (BAEE). This explains why extraction fails - the model cannot escape the pruned trace's commitments without re-reasoning budget.
 - Step Entropy mask-ratio sweep: low-entropy pruning preserves accuracy through 80% masking; random degrades at 40%. Confirms signal quality matters for the scaffold.
 - **No prior work tests the extraction-vs-continuation distinction** on entropy-pruned traces. This is our contribution.
 
@@ -133,11 +133,11 @@ Sections 2.1-2.8 from v0.4 remain valid but are now reframed: the noise problem 
 ```
 INPUT: question Q, thinking model M
 
-Pass 1 — generate full trace
+Pass 1 - generate full trace
   1. Let R = M(Q) produce full reasoning trace T and baseline answer A_0.
   2. Save T and per-token logprobs via vLLM.
 
-Pruning — global entropy ranking (Step Entropy style)
+Pruning - global entropy ranking (Step Entropy style)
   3. Segment T into steps s_1, ..., s_n by \n\n delimiters.
   4. Compute EAT_i = average token entropy per step for each s_i
      using vLLM logprobs.
@@ -146,7 +146,7 @@ Pruning — global entropy ranking (Step Entropy style)
      placeholders, preserving original step order.
   7. Assemble pruned trace T' = concat of retained steps + [SKIP].
 
-Pass 2 — re-reasoning continuation (NOT short answer extraction)
+Pass 2 - re-reasoning continuation (NOT short answer extraction)
   8. Prompt M with: [Q] + <think> T' </think>
      (both Step Entropy and we close </think> identically.)
      Do NOT use any extraction phrase ("Final answer:", etc.).
@@ -167,17 +167,17 @@ Cost: ~1.5-2.0x single generation (pass 1 + pruning + pass 2).
 
 ### 3.2 Why this works: the scaffold mechanism
 
-The pruned trace serves three functions: (1) **compressed context** — key reasoning steps provide a partial derivation to build on, (2) **commitment breaking** — removing low-entropy (high-confidence, potentially wrong) steps disrupts the self-reinforcement attractor, (3) **re-derivation cue** — [SKIP] placeholders signal gaps the model fills by re-reasoning.
+The pruned trace serves three functions: (1) **compressed context** - key reasoning steps provide a partial derivation to build on, (2) **commitment breaking** - removing low-entropy (high-confidence, potentially wrong) steps disrupts the self-reinforcement attractor, (3) **re-derivation cue** - [SKIP] placeholders signal gaps the model fills by re-reasoning.
 
 The extraction-vs-continuation distinction: both Step Entropy and our method close `</think>` before continuation. With a short max_tokens budget (~tens of tokens), the model can only extract an answer from the (corrupted) pruned trace. With a longer budget (1024-2048 tokens), the model re-derives from the scaffold, generating new reasoning that corrects errors.
 
 ### 3.3 Key difference from Step Entropy (code-level)
 
-Both Step Entropy and our method close `</think>` identically — the difference is purely in **continuation budget (max_tokens)**. Step Entropy effectively limits post-`</think>` output to answer-length tokens (~tens of tokens), which forces answer extraction from the pruned trace. Our approach allows 1024-2048 tokens, giving the model room to re-reason from the scaffold. This single parameter difference — short vs long max_tokens — flips the sign of the intervention from negative to positive on both MATH-500 and AIME24.
+Both Step Entropy and our method close `</think>` identically - the difference is purely in **continuation budget (max_tokens)**. Step Entropy effectively limits post-`</think>` output to answer-length tokens (~tens of tokens), which forces answer extraction from the pruned trace. Our approach allows 1024-2048 tokens, giving the model room to re-reason from the scaffold. This single parameter difference - short vs long max_tokens - flips the sign of the intervention from negative to positive on both MATH-500 and AIME24.
 
 ### 3.4 Why anchor preservation failed (negative result)
 
-C4 failed for two reasons: (1) commitment detection fires on only 52% of MATH traces (43% AIME) — on the rest, it is a no-op; (2) anchor rules are too conservative, producing minimal compression. C7's global entropy pruning outperforms because it prunes more aggressively without an unreliable commitment gate. Lesson: prune broadly by entropy and let re-reasoning fill the gaps.
+C4 failed for two reasons: (1) commitment detection fires on only 52% of MATH traces (43% AIME) - on the rest, it is a no-op; (2) anchor rules are too conservative, producing minimal compression. C7's global entropy pruning outperforms because it prunes more aggressively without an unreliable commitment gate. Lesson: prune broadly by entropy and let re-reasoning fill the gaps.
 
 ---
 
@@ -193,7 +193,7 @@ C4 failed for two reasons: (1) commitment detection fires on only 52% of MATH tr
 
 ### 4.2 The re-reasoning ablation (THE key result)
 
-Same pruning applied to all conditions. Only difference: max_tokens for pass 2. **Overflow handling**: prompts exceeding max_model_len=8192 fall back to the C0 baseline answer (included in accuracy calculation, diluting gains). This affects 0-2 traces at 1024-2048, and 10-26 traces at 4096 — explaining the 4096 performance drop.
+Same pruning applied to all conditions. Only difference: max_tokens for pass 2. **Overflow handling**: prompts exceeding max_model_len=8192 fall back to the C0 baseline answer (included in accuracy calculation, diluting gains). This affects 0-2 traces at 1024-2048, and 10-26 traces at 4096 - explaining the 4096 performance drop.
 
 **MATH-500:**
 
@@ -219,7 +219,7 @@ Same pruning applied to all conditions. Only difference: max_tokens for pass 2. 
 
 1. **Sign flip between 512 and 1024 tokens on both benchmarks.** This is the paper's central finding. At 256 tokens (extraction), the method catastrophically fails (-22.8pp MATH, -16.7pp AIME). At 1024+ tokens (re-reasoning), it succeeds (+2.6pp MATH, +13.3pp AIME).
 
-2. **Damage drops to zero on AIME24 at 1024+ tokens.** The re-reasoning regime repairs without damaging — the scaffold prevents the model from making new errors while allowing it to correct old ones.
+2. **Damage drops to zero on AIME24 at 1024+ tokens.** The re-reasoning regime repairs without damaging - the scaffold prevents the model from making new errors while allowing it to correct old ones.
 
 3. **Sweet spot around 1024-2048 tokens.** Beyond 2048, gains diminish (MATH: +1.6pp at 4096 vs +3.4pp at 2048; AIME: +6.7pp at 4096 vs +10.0pp at 2048). The model may over-reason at very high budgets, partially reproducing the original trace's errors.
 
@@ -234,10 +234,10 @@ Same pruning applied to all conditions. Only difference: max_tokens for pass 2. 
 | C7-extract (Step Entropy) | -22.8pp | -16.7pp | ~1.2x | Negative control: extraction mode |
 | C7-scaffold (ours, 1024) | +2.6pp | +13.3pp | ~1.5x | Our method, lower budget |
 | C7-scaffold-long (ours, 2048) | +3.4pp | +10.0pp | ~1.7x | Our method, recommended setting |
-| C9 SC@2 | +4.2pp | — | 2.0x | Cost-matched baseline (MATH only so far) |
-| C3 commitment-cut | -2.0pp | — | ~1.2x | Tail removal alone hurts |
-| C8 BAEE early-exit | -32.0pp | — | ~1.0x | Catastrophic; ACR unreliable |
-| C14 ours + BTLA | — | -13.3pp | ~50x | [SKIP] breaks BTLA diversity |
+| C9 SC@2 | +4.2pp | - | 2.0x | Cost-matched baseline (MATH only so far) |
+| C3 commitment-cut | -2.0pp | - | ~1.2x | Tail removal alone hurts |
+| C8 BAEE early-exit | -32.0pp | - | ~1.0x | Catastrophic; ACR unreliable |
+| C14 ours + BTLA | - | -13.3pp | ~50x | [SKIP] breaks BTLA diversity |
 
 ### 4.4 Failure analysis (negative results)
 
@@ -337,7 +337,7 @@ If the max_model_len=32768 rerun shows the sign flip disappears (extraction and 
 
 | Rank | Risk | Severity | Mitigation |
 |---|---|---|---|
-| **1** | "You just increased max_tokens" — novelty questioned | **High** | The sign flip from -22.8pp to +3.4pp IS the finding. s1 Wait injection shows raw budget increase hurts. The scaffold makes continuation productive. |
+| **1** | "You just increased max_tokens" - novelty questioned | **High** | The sign flip from -22.8pp to +3.4pp IS the finding. s1 Wait injection shows raw budget increase hurts. The scaffold makes continuation productive. |
 | **2** | max_model_len=8192 truncation invalidates results | **High** | Rerun at max_model_len=32768. If sign flip persists, results are robust. If not, kill. |
 | **3** | AIME24 underpowered (30 problems) | **Medium** | MATH-500 is primary (p=0.003). AIME24 is suggestive. Add AIME 2025 as held-out validation if possible. |
 | **4** | Single model, single configuration | **Medium** | Rerun on 14B or 7B for generalization. If compute permits, Gemma 4 31B. |
@@ -352,7 +352,7 @@ If the max_model_len=32768 rerun shows the sign flip disappears (extraction and 
 
 ### 9.1 Must-have (for minimum viable paper)
 
-1. **max_model_len=32768 rerun**: full re-reasoning ablation (C7-extract, C7-scaffold, C7-scaffold-long) on MATH-500 and AIME24 with proper baseline. This is the most critical remaining experiment — if the sign flip disappears at proper baseline, kill the paper.
+1. **max_model_len=32768 rerun**: full re-reasoning ablation (C7-extract, C7-scaffold, C7-scaffold-long) on MATH-500 and AIME24 with proper baseline. This is the most critical remaining experiment - if the sign flip disappears at proper baseline, kill the paper.
 
 2. **C6 random prune control**: random 50% step removal + same re-reasoning protocol (max_tokens=2048). Tests whether entropy signal matters or any compression suffices. Run on MATH-500 and AIME24.
 
@@ -453,7 +453,7 @@ Second model, AIME 2025 held-out, GPQA Diamond, pruning ratio sweep, C16 long-Co
 | Random prune equivalence | Entropy signal matters or any compression works | Day 2 C6 result |
 | Anchor guard rails value | Protect s_1 helps or not | Day 3 ablation |
 | HumanEval inclusion | Pipeline fixed or dropped | Day 3 |
-| Pruning ratio (kappa) | 0.3 / 0.5 / 0.7 — sensitivity | Stretch |
+| Pruning ratio (kappa) | 0.3 / 0.5 / 0.7 - sensitivity | Stretch |
 | Second model | 14B / 7B / Gemma 4 31B | Stretch |
 | AIME 2025 held-out | Available and run or not | Stretch |
 
@@ -487,11 +487,11 @@ Second model, AIME 2025 held-out, GPQA Diamond, pruning ratio sweep, C16 long-Co
 
 ## 14. The Publishable Story (summary)
 
-**One-sentence pitch**: Entropy-pruned reasoning traces are not denoised outputs for answer extraction — they are re-reasoning scaffolds, and the critical variable is continuation budget, not pruning quality.
+**One-sentence pitch**: Entropy-pruned reasoning traces are not denoised outputs for answer extraction - they are re-reasoning scaffolds, and the critical variable is continuation budget, not pruning quality.
 
-**Three-sentence abstract**: We show that entropy-based trace pruning produces opposite-sign results depending on the post-pruning continuation budget. Both protocols close `</think>` identically; with a short budget (~tens of tokens, Step Entropy style) the model can only extract an answer, causing -22.8pp regression on MATH-500; with 1024-2048 tokens the model re-reasons from the scaffold, producing +3.4pp gain (p=0.003). The sign flip demonstrates that pruned traces function as compressed scaffolds for re-derivation, not as denoised outputs — reframing the trace compression literature from output quality to continuation budget.
+**Three-sentence abstract**: We show that entropy-based trace pruning produces opposite-sign results depending on the post-pruning continuation budget. Both protocols close `</think>` identically; with a short budget (~tens of tokens, Step Entropy style) the model can only extract an answer, causing -22.8pp regression on MATH-500; with 1024-2048 tokens the model re-reasons from the scaffold, producing +3.4pp gain (p=0.003). The sign flip demonstrates that pruned traces function as compressed scaffolds for re-derivation, not as denoised outputs - reframing the trace compression literature from output quality to continuation budget.
 
-**Key figures**: (1) sign-flip plot — max_tokens vs accuracy gain, two curves crossing zero at ~512-1024; (2) repair-damage bars — damage dominates at low budget, drops to zero at 1024+ on AIME24.
+**Key figures**: (1) sign-flip plot - max_tokens vs accuracy gain, two curves crossing zero at ~512-1024; (2) repair-damage bars - damage dominates at low budget, drops to zero at 1024+ on AIME24.
 
 **Novelty claim**: no prior work tests extraction-vs-continuation on entropy-pruned traces. This single parameter choice (short vs long max_tokens for post-`</think>` continuation) determines whether trace pruning helps or hurts.
 

@@ -93,21 +93,21 @@ arriving at the correct (gold) answer.
 
 Apply the following rubric exactly:
 
-ESSENTIAL — Removing this step would materially reduce the ability to \
+ESSENTIAL: Removing this step would materially reduce the ability to \
 derive the gold answer.  Examples: problem restatement that extracts key \
 constraints, genuine plan generation, a correct algebraic manipulation on \
 the critical path, a pivotal insight or course-correction that redirects \
 reasoning toward the gold answer, the step that first produces the gold \
 answer or a necessary intermediate result.
 
-NOISE — The step is filler, repetition, an unsupported guess, a dead-end \
+NOISE: The step is filler, repetition, an unsupported guess, a dead-end \
 that is never reused, redundant post-solution checking that adds no new \
 information, structural looping ("Wait, let me reconsider..." that \
 returns to the same conclusion), or performative narration after the \
 answer has already been established.  A step is NOISE only if every \
 downstream step that matters can be reached without it.
 
-AMBIGUOUS — You are genuinely uncertain whether the step is essential or \
+AMBIGUOUS: You are genuinely uncertain whether the step is essential or \
 noise.  Use this sparingly: only when the step's contribution is unclear \
 even after careful analysis.
 
@@ -262,7 +262,7 @@ def _fallback_judgments(n_steps: int) -> list[StepJudgment]:
             step_index=i,
             label=OracleLabel.AMBIGUOUS,
             confidence=0.0,
-            rationale="(parse failure — defaulting to AMBIGUOUS)",
+            rationale="(parse failure, defaulting to AMBIGUOUS)",
         )
         for i in range(n_steps)
     ]

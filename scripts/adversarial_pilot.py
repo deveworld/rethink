@@ -64,7 +64,7 @@ def main():
     for t in traces:
         steps = segment_trace(t["trace"])
         if len(steps) <= 3:
-            # Too short to blast — keep as-is
+            # Too short to blast, keep as-is
             compressed = t["trace"]
         else:
             n_blast = max(1, int((len(steps) - 2) * args.blast_ratio))

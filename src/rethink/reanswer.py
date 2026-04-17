@@ -19,7 +19,7 @@ def reanswer(
     ``llm.generate()`` instead of ``llm.chat(continue_final_message=True)``,
     which is incompatible with some model templates (e.g. DeepSeek-R1).
 
-    No extraction phrase — BAEE shows >20pp degradation from forcing suffixes.
+    No extraction phrase. BAEE shows >20pp degradation from forcing suffixes.
     The caller should pass the appropriate max_tokens via
     ``ConditionConfig.reanswer_max_tokens``.
     """
@@ -45,7 +45,7 @@ def reanswer_batch(
 ) -> list[str]:
     """Batch re-answer: all prompts in a single llm.generate() call.
 
-    Much faster than calling reanswer() in a loop — vLLM processes all
+    Much faster than calling reanswer() in a loop. vLLM processes all
     prompts concurrently using available KV cache slots.
     Prompts exceeding max context are skipped (return empty string).
     The caller should pass the appropriate max_tokens via
@@ -80,7 +80,7 @@ def reanswer_batch(
 
     skipped = len(questions) - len(valid_indices)
     if skipped:
-        print(f"  ({skipped} prompts skipped — exceeded max context)")
+        print(f"  ({skipped} prompts skipped, exceeded max context)")
 
     return results
 

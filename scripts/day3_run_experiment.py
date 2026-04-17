@@ -123,7 +123,7 @@ def _print_results_table(summaries: list[dict]):
                 s = match[0]
                 row += f"{'|':>2}{s['gain']:>+8.1f}pp  "
             else:
-                row += f"{'|':>2}{'—':>12}"
+                row += f"{'|':>2}{'-':>12}"
         print(row)
 
 

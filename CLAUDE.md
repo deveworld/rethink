@@ -10,7 +10,7 @@ Research project: "Entropy Pruning as Re-Reasoning Scaffold." **Kill condition h
    - C7-long appeared to give +3.4pp MATH (p=0.003), +10.0pp AIME
 2. Session 2 (max_model_len=16384): baseline 66.8% MATH, 66.7% AIME (truncation resolved)
    - C7-long gives **-1.2pp** MATH, **+0.0pp** AIME → no gain
-   - AIME24 baseline jumped 20pp — the 8192 truncation was devastating
+   - AIME24 baseline jumped 20pp because the 8192 truncation was devastating
 
 The "re-reasoning scaffold" mechanism was actually recovering accuracy lost to truncation, not improving reasoning.
 

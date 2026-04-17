@@ -19,7 +19,7 @@ def _build_acr_prompts(llm, question: str, steps: list[str], think_token: str = 
     Each prompt represents the model having thought through steps 0..i and
     then closed with </think>, ready to generate the answer.
 
-    Returns (prompts, valid_indices) — skips steps whose prompt would exceed
+    Returns (prompts, valid_indices). Skips steps whose prompt would exceed
     the model's max context length.
     """
     from .prompts import render_reanswer_prompt

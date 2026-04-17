@@ -8,7 +8,7 @@ Training-free method for improving LLM reasoning accuracy. Prunes low-entropy st
 
 ## Post-Mortem
 
-The paper's central claim — that entropy pruning + long continuation budget produces a "sign flip" from negative to positive gain — **does not hold at proper baselines**.
+The paper's central claim, that entropy pruning + long continuation budget produces a "sign flip" from negative to positive gain, **does not hold at proper baselines**.
 
 ### What happened
 
@@ -22,7 +22,7 @@ The paper's central claim — that entropy pruning + long continuation budget pr
 
 3. **Session 2** ran at `max_model_len=16384`, fixing most truncation:
    - MATH-500: 66.8% (+0.8pp from reduced truncation)
-   - AIME24: **66.7%** (+20.0pp — half the traces were previously truncated)
+   - AIME24: **66.7%** (+20.0pp; half the traces were previously truncated)
 
 4. At the corrected baseline, the sign flip **disappeared**:
    - C7-long (2048 tok): **-1.2pp** MATH-500, **+0.0pp** AIME24
@@ -33,7 +33,7 @@ The paper's central claim — that entropy pruning + long continuation budget pr
 The truncated baseline artificially lowered C0 accuracy. Pruning + re-reasoning appeared to help because:
 - Truncated traces often cut off the final answer derivation
 - Re-reasoning from a pruned (but structurally complete) scaffold could sometimes recover what truncation destroyed
-- This was not "improving reasoning" — it was partially recovering accuracy lost to context truncation
+- This was not "improving reasoning," it was partially recovering accuracy lost to context truncation
 
 ### Lesson learned
 

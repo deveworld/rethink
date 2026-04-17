@@ -4,7 +4,7 @@
 Produces per-trace signal files so that condition runners (Day 3+) can
 load pre-computed signals instead of recomputing them on every run.
 
-Uses vLLM logprobs for EAT (correct chat template) — no HF model needed.
+Uses vLLM logprobs for EAT (correct chat template). No HF model needed.
 """
 
 import argparse

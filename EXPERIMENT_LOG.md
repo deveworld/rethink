@@ -1,9 +1,9 @@
 # Experiment Log: Re-Reasoning Ablation & Condition Sweep
 
-## GPU Session 2: RTX PRO 6000, 2026-04-17 — KILL CONDITION HIT
+## GPU Session 2: RTX PRO 6000, 2026-04-17 - KILL CONDITION HIT
 
 ### Setup
-- max_model_len=16384 (up from 8192), FP8 KV cache, enforce_eager for 32768 (failed — fell back to 16384)
+- max_model_len=16384 (up from 8192), FP8 KV cache, enforce_eager for 32768 (failed, fell back to 16384)
 - Same model: DeepSeek-R1-Distill-Qwen-32B
 
 ### C0 Baseline (max_model_len=16384)
@@ -12,9 +12,9 @@
 | MATH-500 | 66.0% | **66.8%** | +0.8pp |
 | AIME24 | 46.7% | **66.7%** | **+20.0pp** |
 
-AIME24 jumped 20pp — the 8192 baseline was severely truncated (50% of traces).
+AIME24 jumped 20pp because the 8192 baseline was severely truncated (50% of traces).
 
-### Re-Reasoning Ablation (16384 baseline) — NO-GO
+### Re-Reasoning Ablation (16384 baseline) - NO-GO
 
 **MATH-500** (baseline 66.8%):
 ```
@@ -75,7 +75,7 @@ The ablation script (`rereasoning_ablation.py`) hardcodes `max_model_len=8192` f
 ### Infrastructure Notes (Session 2)
 
 - **max_model_len=32768 failed**: 32B model (61GB) + CUDA graphs (~30GB) left no room for KV cache. `num_gpu_blocks=0` even with FP8.
-- **enforce_eager tried**: Disabled CUDA graphs, giving 25.8GB KV cache (212K tokens). But throughput was only 7.65 tok/s — estimated 5+ hours for MATH-500.
+- **enforce_eager tried**: Disabled CUDA graphs, giving 25.8GB KV cache (212K tokens). But throughput was only 7.65 tok/s, estimated 5+ hours for MATH-500.
 - **max_model_len=16384 worked**: CUDA graphs fit, FP8 KV cache gave 212K tokens. Throughput ramped to 800+ tok/s after continuous batching stabilized.
 - Day 1 (traces): ~50 min for math500+aime24+humaneval
 - Day 2 (signals): ~80 min for math500+aime24
@@ -89,17 +89,17 @@ The sign flip that was the paper's core claim (+3.4pp at 2048 tok on MATH-500) *
 
 1. **Baseline validation is not optional.** The 66.0% MATH-500 baseline was 20pp below published (~86%). This should have been investigated before running any intervention experiments. The truncation was documented as a "known limitation" but experiments proceeded anyway.
 
-2. **Positive results on degraded baselines cannot be trusted.** Any intervention that partially reverses the degradation mechanism will appear as a gain. The "sign flip" was not a property of the pruning method — it was a property of the broken baseline.
+2. **Positive results on degraded baselines cannot be trusted.** Any intervention that partially reverses the degradation mechanism will appear as a gain. The "sign flip" was not a property of the pruning method; it was a property of the broken baseline.
 
 3. **Small benchmarks amplify artifacts.** AIME24 (n=30) showed the most dramatic apparent gains (+13.3pp) and the most dramatic collapse (+13.3pp → -3.3pp). With n=30, a single problem flip changes accuracy by 3.3pp.
 
-4. **max_model_len must match the model's natural generation length.** DeepSeek-R1-Distill-Qwen-32B generates traces up to ~16K tokens for hard problems. Running at 8192 is not "slightly truncated" — it fundamentally changes the distribution of traces the model can produce.
+4. **max_model_len must match the model's natural generation length.** DeepSeek-R1-Distill-Qwen-32B generates traces up to ~16K tokens for hard problems. Running at 8192 is not "slightly truncated"; it fundamentally changes the distribution of traces the model can produce.
 
 **Instance destroyed.** No further GPU work planned.
 
 ---
 
-## GPU Session 1: RTX PRO 6000, 2026-04-16 — INVALIDATED BY SESSION 2
+## GPU Session 1: RTX PRO 6000, 2026-04-16 - INVALIDATED BY SESSION 2
 
 > **Warning**: All positive results from this session (C7 +3.4pp, etc.) are artifacts of degraded baseline due to max_model_len=8192 truncation. Session 2 (16384) showed these gains disappear at a proper baseline. Retained for historical record only.
 
@@ -227,7 +227,7 @@ C7-full                                +1.6pp     17       9     279
 | C7-long (our approach)           | 2048       | 500 | 69.4%    | +3.4pp  | 26     | 9      | +17  | 283        | 2                   |
 | C7-full                          | 4096       | 500 | 67.6%    | +1.6pp  | 17     | 9      | +8   | 279        | 26                  |
 
-> **Note**: Overflow prompts (prompt + max_tokens > max_model_len=8192) fall back to the baseline answer and remain in the evaluation denominator. The "Overflow → baseline" column shows how many traces used this fallback, diluting gains toward baseline accuracy. This explains C7-full's lower gain (+1.6pp) — 26 traces received no re-reasoning.
+> **Note**: Overflow prompts (prompt + max_tokens > max_model_len=8192) fall back to the baseline answer and remain in the evaluation denominator. The "Overflow → baseline" column shows how many traces used this fallback, diluting gains toward baseline accuracy. This explains C7-full's lower gain (+1.6pp): 26 traces received no re-reasoning.
 
 **Key observations (MATH-500):**
 - The swing from extract-only to our approach is **26.2pp** (43.2% to 69.4%). Re-reasoning is the dominant active ingredient.
@@ -255,7 +255,7 @@ C7-full                                +6.7pp      2       0     666
 | C7-long (our approach)           | 2048       | 30 | 56.7%    | +10.0pp | 3      | 0      | +3   | 601        | 1                   |
 | C7-full                          | 4096       | 30 | 53.3%    | +6.7pp  | 2      | 0      | +2   | 666        | 10                  |
 
-> **Note**: Same overflow handling as MATH-500 — overflow prompts fall back to baseline answer and remain in n. One trace had ≤3 steps (no pruning possible), also falling back to baseline.
+> **Note**: Same overflow handling as MATH-500. Overflow prompts fall back to baseline answer and remain in n. One trace had ≤3 steps (no pruning possible), also falling back to baseline.
 
 **Key observations (AIME24):**
 - Extract-only is again catastrophic: -16.7pp. The 26.7pp swing (30.0% to 56.7%) confirms re-reasoning is the active ingredient on harder problems too.
@@ -337,7 +337,7 @@ C7-full                                +6.7pp      2       0     666
 
 ---
 
-### Summary Verdict (Session 1 — SUPERSEDED)
+### Summary Verdict (Session 1 - SUPERSEDED)
 
 ~~The session produced one decisive result: **re-reasoning is the active ingredient, not pruning**.~~ This conclusion was based on a degraded baseline (max_model_len=8192 truncated 8% MATH-500 and 50% AIME24). Session 2 (max_model_len=16384) showed the sign flip disappears at proper baselines. The "re-reasoning" gain was actually recovering accuracy lost to context truncation, not improving reasoning.
 
